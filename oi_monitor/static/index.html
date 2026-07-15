@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E11" />
+  <title>OI Monitor · Option Chain</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark">OI</span>
+      <span class="brand-name">Monitor</span>
+      <span id="sourceBadge" class="badge badge-mock" title="Data source">MOCK</span>
+    </div>
+
+    <div class="controls">
+      <label class="ctl">
+        <span class="ctl-label">Underlying</span>
+        <select id="underlyingSel"></select>
+      </label>
+      <label class="ctl">
+        <span class="ctl-label">Expiry</span>
+        <select id="expirySel"></select>
+      </label>
+    </div>
+
+    <div class="appbar-right">
+      <div id="conn" class="conn" title="Live connection">
+        <span class="conn-dot"></span><span class="conn-text">…</span>
+      </div>
+      <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <nav class="modebar">
+    <div class="segmented" role="tablist" aria-label="View mode">
+      <button class="seg active" data-mode="chain" role="tab">Option Chain</button>
+      <button class="seg" data-mode="oi" role="tab">OI Monitor</button>
+    </div>
+    <div class="segmented small" role="tablist" aria-label="Side focus">
+      <button class="seg active" data-focus="both">Both</button>
+      <button class="seg" data-focus="calls">Calls</button>
+      <button class="seg" data-focus="puts">Puts</button>
+    </div>
+    <button id="greeksToggle" class="chip" title="Show Greeks (chain mode)">Greeks</button>
+  </nav>
+
+  <div id="summaryTop" class="summary summary-top"></div>
+
+  <main id="tableWrap" class="table-wrap">
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="emptyState" class="empty">Loading option chain…</div>
+  </main>
+
+  <div id="summaryBottom" class="summary summary-bottom"></div>
+
+  <button id="jumpAtm" class="fab" hidden>Jump to ATM</button>
+
+  <!-- Settings sheet -->
+  <div id="settingsSheet" class="sheet" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h3>Settings</h3>
+        <button id="settingsClose" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="setting-row">
+          <span>Number format</span>
+          <div class="segmented small" id="unitSeg">
+            <button class="seg active" data-unit="indian">K / L / Cr</button>
+            <button class="seg" data-unit="intl">K / M</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Density</span>
+          <div class="segmented small" id="densitySeg">
+            <button class="seg active" data-density="comfortable">Comfortable</button>
+            <button class="seg" data-density="compact">Compact</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Theme</span>
+          <div class="segmented small" id="themeSeg">
+            <button class="seg active" data-theme="dark">Dark</button>
+            <button class="seg" data-theme="light">Light</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Only active strikes</span>
+          <label class="switch">
+            <input type="checkbox" id="smartCollapse" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p class="setting-hint">"Only active strikes" hides strikes with negligible OI and no OI change across all windows.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Access key prompt -->
+  <div id="keyPrompt" class="sheet" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-head"><h3>Access key</h3></div>
+      <div class="sheet-body">
+        <p class="setting-hint">This instance is protected. Enter the access key to continue.</p>
+        <input id="keyInput" type="password" class="text-input" placeholder="Access key" />
+        <button id="keySubmit" class="btn-primary">Unlock</button>
+        <p id="keyError" class="key-error" hidden>Invalid key. Try again.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
