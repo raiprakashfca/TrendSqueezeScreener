@@ -223,12 +223,20 @@ function render() {
   frag.append(ch);
 
   let atmRowEl = null;
+  const sum = snap.summary || {};
   rows.forEach((row) => {
     const r = el("div", "row");
     r.style.gridTemplateColumns = template;
-    if (snap.summary?.atm_strike === row.strike) r.classList.add("atm");
+    // ATM (gold) wins; otherwise mark the max-OTM-OI resistance/support rows.
+    if (sum.atm_strike === row.strike) {
+      r.classList.add("atm");
+      atmRowEl = r;
+    } else if (sum.max_call_oi_strike === row.strike) {
+      r.classList.add("hl-call");
+    } else if (sum.max_put_oi_strike === row.strike) {
+      r.classList.add("hl-put");
+    }
     cols.forEach((c) => r.append(renderCell(c, row, c.side === "call" ? maxCallOI : maxPutOI)));
-    if (snap.summary?.atm_strike === row.strike) atmRowEl = r;
     frag.append(r);
   });
 

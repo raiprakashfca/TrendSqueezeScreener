@@ -40,6 +40,9 @@ def test_expiries_and_chain_shape():
         assert summary["atm_strike"] is not None
         assert summary["spot"] is not None
         assert summary["pcr"] is not None
+        # Resistance/support markers present and on the correct side of spot.
+        assert summary["max_call_oi_strike"] > summary["spot"]
+        assert summary["max_put_oi_strike"] < summary["spot"]
 
 
 def test_unknown_underlying_404():

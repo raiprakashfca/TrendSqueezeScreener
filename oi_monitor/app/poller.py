@@ -37,6 +37,25 @@ def compute_max_pain(rows) -> float | None:
     return best_strike
 
 
+def max_otm_oi_strikes(rows, spot):
+    """Strike with the largest OTM call OI (>spot) and OTM put OI (<spot).
+
+    Falls back to the outright max on each side when spot is unknown.
+    """
+    call_strike = put_strike = None
+    call_oi = put_oi = -1.0
+    for r in rows:
+        if spot is None or r.strike > spot:
+            oi = r.ce.oi or 0.0
+            if oi > call_oi:
+                call_oi, call_strike = oi, r.strike
+        if spot is None or r.strike < spot:
+            oi = r.pe.oi or 0.0
+            if oi > put_oi:
+                put_oi, put_strike = oi, r.strike
+    return call_strike, put_strike
+
+
 def build_snapshot(
     raw: RawChain,
     store: OIStore,
@@ -65,6 +84,7 @@ def build_snapshot(
     if raw.rows and spot is not None:
         atm = min((row.strike for row in raw.rows), key=lambda s: abs(s - spot))
     pcr = round(total_pe / total_ce, 3) if total_ce else None
+    max_call_oi_strike, max_put_oi_strike = max_otm_oi_strikes(raw.rows, spot)
 
     return ChainSnapshot(
         underlying=u.key,
@@ -79,6 +99,8 @@ def build_snapshot(
             total_pe_oi=total_pe,
             pcr=pcr,
             max_pain=compute_max_pain(raw.rows),
+            max_call_oi_strike=max_call_oi_strike,
+            max_put_oi_strike=max_put_oi_strike,
         ),
         rows=raw.rows,
         source=source,

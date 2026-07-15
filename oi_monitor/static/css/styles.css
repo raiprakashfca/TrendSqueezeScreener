@@ -167,11 +167,35 @@ select, .text-input {
 /* strike-side price columns get ITM tint applied via row logic */
 .cell.itm { background: var(--itm); }
 
-/* ATM row */
-.row.atm .cell { background: var(--atm-bg); }
-.row.atm .cell.strike { box-shadow: inset 3px 0 0 var(--atm), inset -3px 0 0 var(--atm); color: var(--atm); }
+/* ---- Whole-row highlights ----
+   Gradient lives on the row; cells are made transparent so the band runs
+   continuously across the row and the numbers (in the cells) sit on top and
+   stay legible. Opacities are kept <=0.34 for readability in both themes.
+   The sticky strike cell is re-tinted opaque so scrolled cells can't bleed
+   under it on mobile. */
+
+/* ATM row — pale golden band (always highlighted) */
+.row.atm { background: linear-gradient(90deg, rgba(234,179,8,.30), rgba(234,179,8,.12) 50%, rgba(234,179,8,.30)); }
+/* Highest OTM Call OI (resistance) — red band */
+.row.hl-call { background: linear-gradient(90deg, rgba(239,83,80,.32), rgba(239,83,80,.10) 50%, rgba(239,83,80,.32)); }
+/* Highest OTM Put OI (support) — green band */
+.row.hl-put { background: linear-gradient(90deg, rgba(38,166,154,.32), rgba(38,166,154,.10) 50%, rgba(38,166,154,.32)); }
+
+.row.atm .cell,
+.row.hl-call .cell,
+.row.hl-put .cell { background: transparent; }
+
+.row.atm .cell.strike {
+  background: linear-gradient(rgba(234,179,8,.34), rgba(234,179,8,.34)), var(--surface);
+  color: #b7860b; font-weight: 800;
+  box-shadow: inset 3px 0 0 #eab308, inset -3px 0 0 #eab308;
+}
+.row.hl-call .cell.strike { background: linear-gradient(rgba(239,83,80,.30), rgba(239,83,80,.30)), var(--surface); }
+.row.hl-put .cell.strike { background: linear-gradient(rgba(38,166,154,.30), rgba(38,166,154,.30)), var(--surface); }
+:root[data-theme="light"] .row.atm .cell.strike { color: #92680a; }
+
 .strike-tag { font-size: 9px; padding: 1px 4px; border-radius: 4px; margin-left: 4px; font-weight: 700; }
-.tag-atm { background: var(--atm); color: #04101c; }
+.tag-atm { background: #eab308; color: #3a2c04; }
 .tag-mp { background: rgba(234,179,8,.2); color: #eab308; }
 
 /* OI-change heatmap cells */

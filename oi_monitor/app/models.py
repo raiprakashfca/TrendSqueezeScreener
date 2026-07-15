@@ -41,6 +41,10 @@ class Summary(BaseModel):
     total_pe_oi: float = 0.0
     pcr: float | None = None
     max_pain: float | None = None
+    # Strikes carrying the largest OTM open interest on each side
+    # (resistance / support markers): highest call OI above spot, put OI below.
+    max_call_oi_strike: float | None = None
+    max_put_oi_strike: float | None = None
 
 
 class ChainSnapshot(BaseModel):

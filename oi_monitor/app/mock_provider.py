@@ -74,8 +74,10 @@ class MockProvider:
         step = u.step
         dist = (strike - spot) / step  # signed distance in steps from spot
 
-        # --- OI: larger near ATM, evolving smoothly (build/unwind per strike) ---
-        base_oi = 200_000 * math.exp(-((dist / 6.0) ** 2)) + 8_000
+        # --- OI: concentrated at OTM (calls above spot, puts below), evolving ---
+        oi_center = spot + (3 if side == "CE" else -3) * step
+        oi_dist = (strike - oi_center) / step
+        base_oi = 200_000 * math.exp(-((oi_dist / 4.0) ** 2)) + 8_000
         phase = _unit(u.key, strike, side) * math.tau
         # Per-strike trend amplitude/sign: some strikes build, some unwind.
         trend_amp = (_unit(u.key, strike, side, "d") - 0.5) * base_oi * 0.4
