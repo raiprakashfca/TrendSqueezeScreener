@@ -1,0 +1,25 @@
+# Root Blueprint so Render's one-click "Deploy" reads it automatically.
+# It builds the OI Monitor service from the oi_monitor/ subdirectory.
+# The three `sync: false` vars are prompted for in Render's UI at deploy time.
+services:
+  - type: web
+    name: oi-monitor
+    runtime: docker
+    rootDir: oi_monitor
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: USE_MOCK
+        value: "false"
+      - key: DHAN_ACCESS_TOKEN
+        sync: false
+      - key: DHAN_CLIENT_ID
+        sync: false
+      - key: APP_ACCESS_KEY
+        sync: false
+      - key: POLL_INTERVAL_SECONDS
+        value: "3"
+      - key: OI_RETENTION_SECONDS
+        value: "480"
