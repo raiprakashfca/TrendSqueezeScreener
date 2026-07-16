@@ -75,6 +75,11 @@ The repo ships a `Dockerfile` and `render.yaml` for **Render**:
 Any Docker host works the same way (Fly.io, Railway, a VPS): build the image,
 pass the env vars, expose `$PORT`.
 
+**Hostinger / any VPS with your own domain + HTTPS:** see
+[`HOSTINGER.md`](./HOSTINGER.md) and the ready-made stack in
+[`deploy/`](./deploy) (`docker compose up -d` with Caddy auto-TLS). Note: this is
+a Python server app, so it needs a **VPS**, not Hostinger shared/web hosting.
+
 > **Note on free tiers & in‑memory history:** OI history is kept in memory, so a
 > restart/spin‑down re‑warms the windows. Free hosts that sleep on inactivity will
 > reset history when they wake — fine for spot checks; use a paid always‑on plan

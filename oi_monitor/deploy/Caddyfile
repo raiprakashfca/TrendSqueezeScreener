@@ -1,0 +1,12 @@
+# Caddy automatically obtains and renews a Let's Encrypt certificate for $DOMAIN.
+# SSE streams pass through unbuffered by default, so live updates work as-is.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8000 {
+		flush_interval -1        # stream responses immediately (SSE)
+	}
+}
