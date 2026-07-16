@@ -1,0 +1,38 @@
+# Production stack for a Hostinger VPS (or any Docker host):
+#   - app:   the OI Monitor FastAPI service (internal, not publicly exposed)
+#   - caddy: reverse proxy that terminates TLS with automatic Let's Encrypt HTTPS
+#
+# Usage (from oi_monitor/deploy):
+#   cp .env.example .env   &&   edit .env
+#   docker compose up -d --build
+services:
+  app:
+    build: ..                      # builds ../Dockerfile (context = oi_monitor/)
+    env_file: .env
+    expose:
+      - "8000"                     # visible only to caddy on the internal network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - app
+    env_file: .env                 # passes DOMAIN + ACME_EMAIL into the Caddyfile
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data           # persists issued certificates across restarts
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

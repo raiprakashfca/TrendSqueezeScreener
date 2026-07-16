@@ -1,0 +1,30 @@
+# Render Blueprint for the OI Monitor service.
+# Deploy: push to GitHub, then in Render -> New -> Blueprint, point it at this repo.
+# (This file lives in oi_monitor/. If Render's Blueprint picker only scans the repo
+#  root, copy this file to the repo root, or create the service manually with
+#  Root Directory = oi_monitor and Runtime = Docker.)
+services:
+  - type: web
+    name: oi-monitor
+    runtime: docker
+    rootDir: oi_monitor
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      # false = live Dhan data (requires the two secrets below).
+      - key: USE_MOCK
+        value: "false"
+      # Set these in the Render dashboard (Environment tab) - never commit them.
+      - key: DHAN_ACCESS_TOKEN
+        sync: false
+      - key: DHAN_CLIENT_ID
+        sync: false
+      # Strongly recommended for a public URL: gates the UI behind a key.
+      - key: APP_ACCESS_KEY
+        sync: false
+      - key: POLL_INTERVAL_SECONDS
+        value: "3"
+      - key: OI_RETENTION_SECONDS
+        value: "480"
